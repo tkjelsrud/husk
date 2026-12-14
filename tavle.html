@@ -38,12 +38,26 @@
 
   <div class="tavle-toolbar" role="toolbar" aria-label="Verktøy">
     <button class="tavle-tool" type="button" data-tool="hand" aria-pressed="false" title="Hånd — bare se: panorer og zoom (H)">Hånd</button>
-    <button class="tavle-tool is-active" type="button" data-tool="text" aria-pressed="true" title="Tekst — klikk for å skrive (T)">Tekst</button>
+    <button class="tavle-tool is-active" type="button" data-tool="text" aria-pressed="true" title="Tekst — klikk for å skrive, dra en boks for å flytte, lim inn bilder (T)">Tekst</button>
     <button class="tavle-tool" type="button" data-tool="line" aria-pressed="false" title="Linje — dra for vannrett/loddrett linje (L)">Linje</button>
     <span class="tavle-toolbar-sep" aria-hidden="true"></span>
     <button id="zoom-out" class="tavle-tool tavle-zoom-btn" type="button" title="Zoom ut (−)" aria-label="Zoom ut">−</button>
     <button id="zoom-reset" class="tavle-tool tavle-zoom-level" type="button" title="Tilbake til 100 % (0)">100 %</button>
     <button id="zoom-in" class="tavle-tool tavle-zoom-btn" type="button" title="Zoom inn (+)" aria-label="Zoom inn">+</button>
+  </div>
+
+  <div id="tavle-format" class="tavle-toolbar tavle-format" role="toolbar" aria-label="Formatering" hidden>
+    <button class="tavle-tool tavle-format-btn" type="button" data-format="bold" aria-pressed="false" title="Fet (⌘B)" aria-label="Fet"><b>B</b></button>
+    <button class="tavle-tool tavle-format-btn" type="button" data-format="underline" aria-pressed="false" title="Understrek (⌘U)" aria-label="Understrek"><u>U</u></button>
+    <button class="tavle-tool tavle-format-btn" type="button" data-format="strike" aria-pressed="false" title="Gjennomstrek (⌘⇧X)" aria-label="Gjennomstrek"><s>S</s></button>
+    <button class="tavle-tool tavle-format-btn" type="button" data-format="heading" aria-pressed="false" title="Overskrift (⌘⌥1)" aria-label="Overskrift">H</button>
+    <span class="tavle-toolbar-sep" aria-hidden="true"></span>
+    <button class="tavle-swatch" type="button" data-color="ink" aria-pressed="true" title="Svart" aria-label="Svart tekst"></button>
+    <button class="tavle-swatch" type="button" data-color="red" aria-pressed="false" title="Rød" aria-label="Rød tekst"></button>
+    <button class="tavle-swatch" type="button" data-color="blue" aria-pressed="false" title="Blå" aria-label="Blå tekst"></button>
+    <button class="tavle-swatch" type="button" data-color="green" aria-pressed="false" title="Grønn" aria-label="Grønn tekst"></button>
+    <button class="tavle-swatch" type="button" data-color="orange" aria-pressed="false" title="Oransje" aria-label="Oransje tekst"></button>
+    <button class="tavle-swatch" type="button" data-color="purple" aria-pressed="false" title="Lilla" aria-label="Lilla tekst"></button>
   </div>
 
   <div id="tavle-status" class="tavle-status" role="status" aria-live="polite"></div>

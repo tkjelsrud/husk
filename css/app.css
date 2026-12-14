@@ -1617,7 +1617,8 @@ body.app-auth-ready nav {
 }
 
 .tavle-world.tool-hand .tavle-note,
-.tavle-world.tool-hand .tavle-line {
+.tavle-world.tool-hand .tavle-line,
+.tavle-world.tool-hand .tavle-image {
   pointer-events: none;
 }
 
@@ -1627,6 +1628,7 @@ body.app-auth-ready nav {
 
 .tavle-line {
   position: absolute;
+  z-index: 1;
   height: 2px;
   margin-top: -1px;
   background: #9a9893;
@@ -1656,9 +1658,10 @@ body.app-auth-ready nav {
   box-shadow: 0 0 0 3px rgba(154, 152, 147, 0.25);
 }
 
-.tavle-line-remove {
+.tavle-item-remove {
   display: none;
   position: absolute;
+  z-index: 2;
   top: -0.65rem;
   right: -0.65rem;
   width: 1.3rem;
@@ -1674,13 +1677,65 @@ body.app-auth-ready nav {
   cursor: pointer;
 }
 
-.tavle-line.is-vertical .tavle-line-remove {
-  top: -0.65rem;
-  right: -0.65rem;
+.tavle-line.is-selected .tavle-item-remove,
+.tavle-image.is-selected .tavle-item-remove {
+  display: block;
 }
 
-.tavle-line.is-selected .tavle-line-remove {
+/* Pictures sit underneath text and lines, so a box can label a picture. */
+.tavle-image {
+  position: absolute;
+  z-index: 0;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tavle-image img {
   display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.tavle-image.is-selected {
+  outline: 2px solid rgba(29, 29, 27, 0.45);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tavle-image.is-uploading img {
+  opacity: 0.55;
+}
+
+.tavle-image-resize {
+  display: none;
+  position: absolute;
+  right: -0.45rem;
+  bottom: -0.45rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #1d1d1b;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.tavle-image.is-selected .tavle-image-resize {
+  display: block;
+}
+
+@media (hover: none) {
+  .tavle-image-resize {
+    width: 1.3rem;
+    height: 1.3rem;
+    right: -0.65rem;
+    bottom: -0.65rem;
+  }
 }
 
 .tavle-toolbar {
@@ -1724,6 +1779,59 @@ body.app-auth-ready nav {
   color: rgba(29, 29, 27, 0.7);
 }
 
+/* Formatting bar: shown above the tools while a box is being edited. */
+.tavle-format {
+  bottom: 3.6rem;
+  align-items: center;
+  max-width: calc(100vw - 2rem);
+  overflow-x: auto;
+}
+
+.tavle-format[hidden] {
+  display: none;
+}
+
+.tavle-format-btn {
+  min-width: 2rem;
+  padding: 0.3rem 0.55rem;
+  font-family: 'Kalam', 'Comic Sans MS', cursive;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.tavle-format-btn[aria-pressed='true'] {
+  background: rgba(29, 29, 27, 0.12);
+}
+
+.tavle-swatch {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0 0.1rem;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(29, 29, 27, 0.2);
+  background: var(--tavle-ink);
+}
+
+.tavle-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px #1d1d1b;
+}
+
+.tavle-swatch[data-color='ink'],
+.tavle-note { --tavle-ink: #1d1d1b; }
+.tavle-swatch[data-color='red'],
+.tavle-note[data-color='red'] { --tavle-ink: #b3261e; }
+.tavle-swatch[data-color='blue'],
+.tavle-note[data-color='blue'] { --tavle-ink: #1f5fa8; }
+.tavle-swatch[data-color='green'],
+.tavle-note[data-color='green'] { --tavle-ink: #2e7d32; }
+.tavle-swatch[data-color='orange'],
+.tavle-note[data-color='orange'] { --tavle-ink: #c25e00; }
+.tavle-swatch[data-color='purple'],
+.tavle-note[data-color='purple'] { --tavle-ink: #6a3d9a; }
+
 .tavle-tool.is-active {
   background: #1d1d1b;
   color: #fff;
@@ -1736,6 +1844,9 @@ body.app-auth-ready nav {
 
 .tavle-note {
   position: absolute;
+  z-index: 1;
+  color: var(--tavle-ink);
+  cursor: move;
   min-width: 2rem;
   max-width: 26rem;
   padding: 0.2rem 0.4rem;
@@ -1764,7 +1875,28 @@ body.app-auth-ready nav {
   font-family: 'Kalam', 'Comic Sans MS', 'Segoe Print', cursive;
   line-height: 1.4;
   font-size: 1.1rem;
+  cursor: inherit;
+}
+
+.tavle-note.is-active .tavle-note-text {
   cursor: text;
+}
+
+/* Touch has no mouse drag, so a tap should read as "edit". */
+@media (hover: none) {
+  .tavle-note { cursor: text; }
+}
+
+.tavle-note-text h3 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 1.65rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.tavle-note-text b {
+  font-weight: 700;
 }
 
 .tavle-note-handle {

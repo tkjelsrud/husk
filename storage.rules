@@ -18,6 +18,16 @@ service firebase.storage {
         && request.resource.contentType.matches('audio/.*');
       allow delete: if isAllowedUser();
     }
+    // Pictures pasted onto the board (Tavle). Either user may remove any of
+    // them, since either can delete the board item that shows it.
+    match /tavle/{uid}/{fileName} {
+      allow read: if isAllowedUser();
+      allow create: if isAllowedUser()
+        && request.auth.uid == uid
+        && request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isAllowedUser();
+    }
     match /{allPaths=**} {
       allow read, write: if false;
     }

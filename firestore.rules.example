@@ -38,23 +38,33 @@ service cloud.firestore {
       allow delete: if isAllowedUser();
     }
 
+    function tavleSizeAndColorOk() {
+      let d = request.resource.data;
+      return (!('width' in d) || (d.width is number && d.width > 0 && d.width <= 10000))
+        && (!('height' in d) || (d.height is number && d.height > 0 && d.height <= 10000))
+        && (!('color' in d) || d.color in ['ink', 'red', 'blue', 'green', 'orange', 'purple']);
+    }
     match /tavle/{itemId} {
       allow read: if isAllowedUser();
       allow create: if isAllowedUser()
-        && request.resource.data.keys().hasOnly(['text', 'kind', 'orientation', 'length', 'x', 'y', 'addedByUid', 'addedByEmail', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['text', 'kind', 'orientation', 'length', 'x', 'y', 'width', 'height', 'color', 'src', 'path', 'addedByUid', 'addedByEmail', 'createdAt', 'updatedAt'])
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 20000
         && request.resource.data.x is number
         && request.resource.data.y is number
-        && (!('kind' in request.resource.data) || request.resource.data.kind in ['text', 'line'])
+        && (!('kind' in request.resource.data) || request.resource.data.kind in ['text', 'line', 'image'])
         && (!('orientation' in request.resource.data) || request.resource.data.orientation in ['h', 'v'])
         && (!('length' in request.resource.data) || (request.resource.data.length is number && request.resource.data.length > 0 && request.resource.data.length <= 10000))
+        && tavleSizeAndColorOk()
+        && (!('src' in request.resource.data) || (request.resource.data.src is string && request.resource.data.src.matches('https://.*') && request.resource.data.src.size() <= 2000))
+        && (!('path' in request.resource.data) || (request.resource.data.path is string && request.resource.data.path.matches('tavle/' + request.auth.uid + '/.*')))
         && request.resource.data.addedByUid == request.auth.uid
         && request.resource.data.addedByEmail == request.auth.token.email
         && request.resource.data.createdAt is timestamp
         && request.resource.data.updatedAt is timestamp;
       allow update: if isAllowedUser()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'x', 'y', 'length', 'orientation', 'updatedAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'x', 'y', 'length', 'orientation', 'width', 'height', 'color', 'updatedAt'])
+        && tavleSizeAndColorOk()
         && request.resource.data.text is string
         && request.resource.data.text.size() <= 20000
         && request.resource.data.x is number
